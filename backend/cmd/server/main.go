@@ -22,7 +22,7 @@ func main() {
 
 	r := gin.Default()
 	r.Use(middleware.CORSMiddleware())
-r.RedirectTrailingSlash = false
+	r.RedirectTrailingSlash = false
 	r.RedirectFixedPath = false
 
 	// health check
@@ -50,6 +50,7 @@ r.RedirectTrailingSlash = false
     }
 
     r.GET("/files/:id/download", handlers.DownloadFileHandler(database))
+    r.GET("/files/:id/download/", handlers.DownloadFileHandler(database))
 
 	log.Printf("Server running on :%s", cfg.Port)
 	if err := r.Run(":" + cfg.Port); err != nil {
