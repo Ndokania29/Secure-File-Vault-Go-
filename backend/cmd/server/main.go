@@ -36,17 +36,18 @@ func main() {
     {
         auth.POST("/upload", handlers.UploadHandler(database, cfg))
         auth.GET("/files", handlers.ListFilesHandler(database))
-		auth.GET("/search", handlers.SearchFilesHandler(database))
-		auth.DELETE("/files/:id", handlers.DeleteFileHandler(database, cfg))
-		auth.PUT("/files/:id/share", handlers.ShareFileHandler(database))
-		auth.GET("/files/:id/download", handlers.DownloadFileHandler(database))
-		auth.GET("/stats", handlers.StorageStatsHandler(database))
-		auth.POST("/folders", handlers.CreateFolderHandler(database))
-    	auth.GET("/folders", handlers.ListFoldersHandler(database))
-		auth.PUT("/files/:id/share-user", handlers.ShareWithUserHandler(database))
-    	auth.GET("/shared-with-me", handlers.FilesSharedWithMeHandler(database))
-	
+        auth.GET("/search", handlers.SearchFilesHandler(database))
+        auth.DELETE("/files/:id", handlers.DeleteFileHandler(database, cfg))
+        auth.PUT("/files/:id/share", handlers.ShareFileHandler(database))
+        auth.GET("/stats", handlers.StorageStatsHandler(database))
+        auth.POST("/folders", handlers.CreateFolderHandler(database))
+        auth.GET("/folders", handlers.ListFoldersHandler(database))
+        auth.PUT("/files/:id/share-user", handlers.ShareWithUserHandler(database))
+        auth.GET("/shared-with-me", handlers.FilesSharedWithMeHandler(database))
+    
     }
+
+    r.GET("/files/:id/download", handlers.DownloadFileHandler(database))
 
 	log.Printf("Server running on :%s", cfg.Port)
 	if err := r.Run(":" + cfg.Port); err != nil {
