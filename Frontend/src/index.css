@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* bro keeping it simple for now, will tweak theme later */
+html, body, #root { height: 100%; }
+body { @apply bg-gray-50 text-gray-900; }
+
+
