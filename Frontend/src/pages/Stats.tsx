@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { HardDrive, TrendingUp, Files, Users, Download, Share2 } from 'lucide-react'
 import { stats } from '../api/endpoints'
-import Layout from '../components/Layout'
-import Card from '../components/ui/Card'
+import Layout from '@/components/Layout'
+import { Card } from '@/components/ui/Card'
 
 interface StatsData {
   total_used: number

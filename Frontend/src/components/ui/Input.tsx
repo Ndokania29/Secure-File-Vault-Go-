@@ -1,50 +1,22 @@
-import { forwardRef, InputHTMLAttributes } from 'react'
-import { motion } from 'framer-motion'
+import * as React from "react"
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  label: string
-  error?: string
-  helperText?: string
-}
+import { cn } from "@/lib/utils"
 
-const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, className = '', ...props }, ref) => {
+const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
+  ({ className, type, ...props }, ref) => {
     return (
-      <div className="space-y-1">
-        <label className="block text-sm font-medium text-gray-700">
-          {label}
-          {props.required && <span className="text-red-500 ml-1">*</span>}
-        </label>
-        <motion.input
-          ref={ref}
-          whileFocus={{ scale: 1.01 }}
-          className={`
-            w-full px-4 py-3 rounded-lg border transition-all duration-200
-            focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent
-            ${error 
-              ? 'border-red-300 bg-red-50 text-red-900 placeholder-red-400' 
-              : 'border-gray-300 bg-white hover:border-gray-400'
-            }
-            ${className}
-          `}
-          {...props}
-        />
-        {error && (
-          <motion.p
-            initial={{ opacity: 0, y: -5 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-sm text-red-600"
-          >
-            {error}
-          </motion.p>
+      <input
+        type={type}
+        className={cn(
+          "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+          className
         )}
-        {helperText && !error && (
-          <p className="text-sm text-gray-500">{helperText}</p>
-        )}
-      </div>
+        ref={ref}
+        {...props}
+      />
     )
   }
 )
+Input.displayName = "Input"
 
-Input.displayName = 'Input'
-export default Input
+export { Input }

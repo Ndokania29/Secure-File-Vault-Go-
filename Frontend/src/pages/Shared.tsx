@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { Users, Download, Calendar, Eye } from 'lucide-react'
 import { sharedWithMe } from '../api/endpoints'
 import Layout from '../components/Layout'
-import Card from '../components/ui/Card'
+import { Card } from '@/components/ui/Card'
 
 interface SharedFile {
   id: string
@@ -76,7 +76,7 @@ export default function SharedPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
               >
-                <Card hover className="p-6">
+                <Card className="p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">

@@ -3,9 +3,10 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Mail, Lock, User, Eye, EyeOff, KeyRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import Input from '../components/ui/Input'
-import Button from '../components/ui/Button'
-import Card from '../components/ui/Card'
+import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/Button'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card'
+import { Label } from '@/components/ui/label'
 import Checkbox from '../components/ui/Checkbox'
 
 interface FormData {
@@ -135,7 +136,7 @@ export default function AuthPage() {
         transition={{ duration: 0.4 }}
         className="w-full max-w-md relative z-10"
       >
-        <Card className="p-8">
+        <Card className="p-8 bg-white/80 backdrop-blur">
           {/* Header */}
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-violet-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -156,81 +157,45 @@ export default function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             {mode === 'register' ? (
               <div className="grid md:grid-cols-2 gap-4">
-                <Input
-                  label="Full Name"
-                  type="text"
-                  placeholder="Enter your full name"
-                  value={formData.name || ''}
-                  onChange={handleInputChange('name')}
-                  error={errors.name}
-                  required
-                />
-                <Input
-                  label="Email Address"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={formData.email}
-                  onChange={handleInputChange('email')}
-                  error={errors.email}
-                  required
-                />
-                <div className="relative">
-                  <Input
-                    label="Password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
-                    value={formData.password}
-                    onChange={handleInputChange('password')}
-                    error={errors.password}
-                    helperText={'Must be 8+ chars with uppercase, lowercase, and number'}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-8 text-gray-400 hover:text-gray-600 transition-colors"
-                  >
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input id="name" type="text" placeholder="Enter your full name" value={formData.name || ''} onChange={handleInputChange('name')} required />
+                  {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input id="email" type="email" placeholder="Enter your email" value={formData.email} onChange={handleInputChange('email')} required />
+                  {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
+                </div>
+                <div className="grid gap-2 relative">
+                  <Label htmlFor="password">Password</Label>
+                  <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" value={formData.password} onChange={handleInputChange('password')} required />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-9 text-gray-400 hover:text-gray-600 transition-colors">
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
+                  {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
+                  <p className="text-xs text-gray-500">Must be 8+ chars with uppercase, lowercase, and number</p>
                 </div>
-                <Input
-                  label="Confirm Password"
-                  type="password"
-                  placeholder="Confirm your password"
-                  value={formData.confirmPassword || ''}
-                  onChange={handleInputChange('confirmPassword')}
-                  error={errors.confirmPassword}
-                  required
-                />
+                <div className="grid gap-2">
+                  <Label htmlFor="confirm">Confirm Password</Label>
+                  <Input id="confirm" type="password" placeholder="Confirm your password" value={formData.confirmPassword || ''} onChange={handleInputChange('confirmPassword')} required />
+                  {errors.confirmPassword && <p className="text-sm text-red-600">{errors.confirmPassword}</p>}
+                </div>
               </div>
             ) : (
               <>
-                <Input
-                  label="Email Address"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={formData.email}
-                  onChange={handleInputChange('email')}
-                  error={errors.email}
-                  required
-                />
-                <div className="relative">
-                  <Input
-                    label="Password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
-                    value={formData.password}
-                    onChange={handleInputChange('password')}
-                    error={errors.password}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-8 text-gray-400 hover:text-gray-600 transition-colors"
-                  >
+                <div className="grid gap-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input id="email" type="email" placeholder="Enter your email" value={formData.email} onChange={handleInputChange('email')} required />
+                  {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
+                </div>
+                <div className="grid gap-2 relative">
+                  <Label htmlFor="password">Password</Label>
+                  <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" value={formData.password} onChange={handleInputChange('password')} required />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-9 text-gray-400 hover:text-gray-600 transition-colors">
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
+                  {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
                 </div>
               </>
             )}
@@ -249,9 +214,8 @@ export default function AuthPage() {
             {/* Submit Button */}
             <Button
               type="submit"
-              variant="primary"
+              variant="default"
               size="lg"
-              loading={loading}
               className="w-full"
             >
               {mode === 'login' ? 'Sign In' : 'Create Account'}

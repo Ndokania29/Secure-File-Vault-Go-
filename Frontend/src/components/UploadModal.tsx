@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Upload, X, File, CheckCircle, AlertCircle } from 'lucide-react'
 import { uploadFile } from '../api/endpoints'
-import Button from './ui/Button'
+import { Button } from '@/components/ui/Button'
 
 interface UploadModalProps {
   isOpen: boolean
