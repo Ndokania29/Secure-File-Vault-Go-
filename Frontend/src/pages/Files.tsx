@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, Filter, Download, Share2, Trash2, Eye, Calendar, HardDrive, Files } from 'lucide-react'
+import { Search, Filter, Download, Share2, Trash2, Eye, Calendar, HardDrive, Files, Link2 } from 'lucide-react'
 import { getFiles, searchFiles, toggleShare, deleteFile, downloadUrl } from '../api/endpoints'
 import Layout from '../components/Layout'
 
@@ -303,6 +303,17 @@ export default function FilesPage() {
                           >
                             <Share2 size={16} />
                           </motion.button>
+                          {file.is_public && (
+                            <motion.button
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              onClick={() => navigator.clipboard.writeText(downloadUrl(file.id))}
+                              className="p-1 text-gray-400 hover:text-indigo-600 transition"
+                              title="Copy Public Link"
+                            >
+                              <Link2 size={16} />
+                            </motion.button>
+                          )}
                           <motion.button
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.9 }}

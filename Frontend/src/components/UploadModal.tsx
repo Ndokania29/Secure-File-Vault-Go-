@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Upload, X, File, CheckCircle, AlertCircle } from 'lucide-react'
 import { uploadFile } from '../api/endpoints'
@@ -20,6 +20,7 @@ interface UploadState {
 export default function UploadModal({ isOpen, onClose, onSuccess }: UploadModalProps) {
   const [dragOver, setDragOver] = useState(false)
   const [uploads, setUploads] = useState<UploadState[]>([])
+  const inputRef = useRef<HTMLInputElement | null>(null)
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -179,9 +180,18 @@ export default function UploadModal({ isOpen, onClose, onSuccess }: UploadModalP
                     onChange={handleFileSelect}
                     className="hidden"
                     id="file-upload"
+                    ref={inputRef}
                   />
                   <label htmlFor="file-upload">
-                    <Button variant="outline" className="cursor-pointer">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="cursor-pointer"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        inputRef.current?.click()
+                      }}
+                    >
                       Browse Files
                     </Button>
                   </label>
