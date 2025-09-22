@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search, Filter, Download, Share2, Trash2, Eye, Calendar, HardDrive, Files } from 'lucide-react'
 import { getFiles, searchFiles, toggleShare, deleteFile, downloadUrl } from '../api/endpoints'
@@ -32,7 +32,10 @@ export default function FilesPage() {
   const [minSize, setMinSize] = useState('')
   const [maxSize, setMaxSize] = useState('')
 
+  const loadedRef = useRef(false)
   useEffect(() => {
+    if (loadedRef.current) return
+    loadedRef.current = true
     loadFiles()
   }, [])
 
@@ -84,6 +87,15 @@ export default function FilesPage() {
       console.error('Delete failed:', err)
     }
   }
+
+  const hashCounts = useMemo(() => {
+    const counts: Record<string, number> = {}
+    files.forEach(f => {
+      const h = f.content.content_hash
+      counts[h] = (counts[h] || 0) + 1
+    })
+    return counts
+  }, [files])
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 B'
@@ -247,6 +259,11 @@ export default function FilesPage() {
                         <span className="inline-flex px-2 py-1 text-xs font-medium bg-gray-100 text-gray-800 rounded-full">
                           {file.content.mime_type}
                         </span>
+                        {hashCounts[file.content.content_hash] > 1 && (
+                          <span className="ml-2 inline-flex px-2 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">
+                            dedup x{hashCounts[file.content.content_hash]}
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">
                         <div className="flex items-center gap-1">
