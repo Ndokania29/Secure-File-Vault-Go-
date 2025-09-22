@@ -1,8 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 
-// bro tried to keep it fancy but simple, animations via tailwind for now
-// later we can bring framer-motion if time bachega
+
 
 export default function Landing() {
   const nav = useNavigate()
@@ -64,7 +63,7 @@ export default function Landing() {
       </section>
 
       <footer className="border-t py-8 text-center text-sm text-gray-500">
-        Made by Nivesh Dokania — with chai & code ☕
+        Made by Nivesh Dokania 
       </footer>
     </div>
   )
