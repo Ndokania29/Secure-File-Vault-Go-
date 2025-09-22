@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, Filter, Download, Share2, Trash2, Eye, Calendar, HardDrive, Files, Link2 } from 'lucide-react'
+import { Search, Filter, Download, Share2, Trash2, Eye, Calendar, HardDrive, Files, Link2, X } from 'lucide-react'
 import { getFiles, searchFiles, toggleShare, deleteFile, downloadUrl } from '../api/endpoints'
 import Layout from '../components/Layout'
 
@@ -26,6 +26,8 @@ export default function FilesPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filterOpen, setFilterOpen] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
+  const [shareOpen, setShareOpen] = useState(false)
+  const [shareFile, setShareFile] = useState<FileType | null>(null)
 
   // Filter states
   const [mimeFilter, setMimeFilter] = useState('')
@@ -97,6 +99,22 @@ export default function FilesPage() {
     return counts
   }, [files])
 
+  const insights = useMemo(() => {
+    const uniqueHashes = new Set<string>()
+    let total = 0
+    let unique = 0
+    files.forEach(f => {
+      total += f.content.file_size
+      if (!uniqueHashes.has(f.content.content_hash)) {
+        uniqueHashes.add(f.content.content_hash)
+        unique += f.content.file_size
+      }
+    })
+    const savings = total - unique
+    const pct = total > 0 ? Math.round((savings / total) * 100) : 0
+    return { items: files.length, unique: uniqueHashes.size, total, uniqueBytes: unique, savings, pct }
+  }, [files])
+
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 B'
     const k = 1024
@@ -124,6 +142,26 @@ export default function FilesPage() {
           </div>
           <div className="text-sm text-gray-500">
             {files.length} files
+          </div>
+        </div>
+
+        {/* Insights */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="bg-white rounded-xl border p-4">
+            <div className="text-xs text-gray-500">Total Items</div>
+            <div className="text-xl font-semibold">{insights.items}</div>
+          </div>
+          <div className="bg-white rounded-xl border p-4">
+            <div className="text-xs text-gray-500">Unique Files</div>
+            <div className="text-xl font-semibold">{insights.unique}</div>
+          </div>
+          <div className="bg-white rounded-xl border p-4">
+            <div className="text-xs text-gray-500">Total Size</div>
+            <div className="text-xl font-semibold">{formatFileSize(insights.total)}</div>
+          </div>
+          <div className="bg-white rounded-xl border p-4">
+            <div className="text-xs text-gray-500">Savings</div>
+            <div className="text-xl font-semibold text-emerald-600">{formatFileSize(insights.savings)} ({insights.pct}%)</div>
           </div>
         </div>
 
@@ -297,9 +335,9 @@ export default function FilesPage() {
                           <motion.button
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.9 }}
-                            onClick={() => handleToggleShare(file.id, file.is_public)}
+                            onClick={() => { setShareFile(file); setShareOpen(true) }}
                             className="p-1 text-gray-400 hover:text-emerald-600 transition"
-                            title="Toggle Share"
+                            title="Share"
                           >
                             <Share2 size={16} />
                           </motion.button>
@@ -333,6 +371,56 @@ export default function FilesPage() {
           )}
         </div>
       </div>
+
+      {/* Share Dialog */}
+      <AnimatePresence>
+        {shareOpen && shareFile && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/50"
+              onClick={() => setShareOpen(false)}
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-6"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <div className="font-semibold text-gray-900">Share File</div>
+                  <div className="text-sm text-gray-500 truncate max-w-[22rem]">{shareFile.display_name}</div>
+                </div>
+                <button onClick={() => setShareOpen(false)} className="p-2 hover:bg-gray-100 rounded-lg"><X size={18}/></button>
+              </div>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-gray-700">Public link</div>
+                  <button
+                    onClick={async () => {
+                      await handleToggleShare(shareFile.id, shareFile.is_public)
+                      const updated = files.find(f => f.id === shareFile.id)
+                      setShareFile(updated || shareFile)
+                    }}
+                    className={`text-xs px-3 py-1 rounded-full ${shareFile.is_public ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-700'}`}
+                  >
+                    {shareFile.is_public ? 'Public' : 'Private'}
+                  </button>
+                </div>
+                {shareFile.is_public && (
+                  <div className="flex items-center gap-2">
+                    <input readOnly value={downloadUrl(shareFile.id)} className="flex-1 px-3 py-2 border rounded-lg text-sm" />
+                    <button onClick={() => navigator.clipboard.writeText(downloadUrl(shareFile.id))} className="px-3 py-2 text-sm bg-gray-900 text-white rounded-lg">Copy</button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </Layout>
   )
 }

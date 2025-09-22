@@ -36,32 +36,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const validateToken = async () => {
     try {
-      // Try to fetch user data to validate token
-      const response = await api.get('/files')
-      console.log('Token validation successful')
-      
-      // Decode JWT to get user info
       const token = localStorage.getItem('token')
-      if (token) {
-        try {
-          const payload = JSON.parse(atob(token.split('.')[1]))
-          setUser({
-            id: payload.user_id || 'unknown',
-            email: payload.email || 'unknown@email.com',
-            is_admin: payload.is_admin || false
-          })
-        } catch (decodeError) {
-          console.log('JWT decode error, using defaults')
-          setUser({
-            id: 'user-id',
-            email: 'user@email.com',
-            is_admin: false
-          })
-        }
+      if (!token) {
+        setUser(null)
+        return
       }
+      // Decode JWT locally to avoid extra API call that may trip rate limiter in dev
+      const payload = JSON.parse(atob(token.split('.')[1]))
+      setUser({
+        id: payload.user_id || 'unknown',
+        email: payload.email || 'unknown@email.com',
+        is_admin: payload.is_admin || false
+      })
     } catch (error) {
-      console.log('Token validation failed:', error)
-      // Token is invalid, remove it
       localStorage.removeItem('token')
       setUser(null)
     } finally {
