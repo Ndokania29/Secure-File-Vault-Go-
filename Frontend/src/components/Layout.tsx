@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Files, Upload, BarChart3, Users, FolderOpen, LogOut } from 'lucide-react'
+import { Files, Upload, BarChart3, Users, FolderOpen, LogOut, Moon, Sun } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import UploadModal from './UploadModal'
 
@@ -22,6 +22,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const handleLogout = () => {
     logout()
     nav('/', { replace: true })
+  }
+
+  const toggleTheme = () => {
+    const el = document.documentElement
+    el.classList.toggle('dark')
+    localStorage.setItem('theme', el.classList.contains('dark') ? 'dark' : 'light')
   }
 
   return (
@@ -89,6 +95,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </button>
           
           <div className="flex items-center gap-4">
+            <button onClick={toggleTheme} className="p-2 hover:bg-gray-100 rounded-lg transition dark:hover:bg-neutral-800">
+              <Sun className="hidden dark:block" size={16} />
+              <Moon className="block dark:hidden" size={16} />
+            </button>
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
