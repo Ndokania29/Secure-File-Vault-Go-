@@ -1,6 +1,6 @@
 import { api } from './client'
 
-export const register = (body: { email: string; password: string }) => api.post('/register', body)
+export const register = (body: { email: string; password: string; name?: string }) => api.post('/register', body)
 export const login = async (body: { email: string; password: string }) => {
   const { data } = await api.post('/login', body)
   if (data?.token) localStorage.setItem('token', data.token)

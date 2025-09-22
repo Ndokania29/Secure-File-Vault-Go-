@@ -1,25 +1,35 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-
-
+import { motion } from 'framer-motion'
+import { useAuth } from '../context/AuthContext'
 
 export default function Landing() {
   const nav = useNavigate()
+  const { isAuthenticated } = useAuth()
   const [mounted, setMounted] = useState(false)
-  useEffect(() => { setMounted(true) }, [])
+  
+  useEffect(() => { 
+    setMounted(true)
+  }, [])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-100 via-white to-emerald-100">
       <nav className="flex items-center justify-between max-w-6xl mx-auto px-6 py-4">
         <div className="heading font-bold text-xl">Dok's Vault</div>
         <div className="space-x-3">
-          <button onClick={()=>nav('/login')} className="px-4 py-2 rounded-md border border-gray-300 bg-white hover:bg-gray-50 transition">Login</button>
-          <button onClick={()=>nav('/register')} className="px-4 py-2 rounded-md bg-black text-white hover:bg-gray-800 transition">Register</button>
+          {isAuthenticated ? (
+            <button onClick={()=>nav('/files')} className="px-4 py-2 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition">Go to Dashboard</button>
+          ) : (
+            <>
+              <button onClick={()=>nav('/login')} className="px-4 py-2 rounded-md border border-gray-300 bg-white hover:bg-gray-50 transition">Login</button>
+              <button onClick={()=>nav('/register')} className="px-4 py-2 rounded-md bg-black text-white hover:bg-gray-800 transition">Register</button>
+            </>
+          )}
         </div>
       </nav>
 
       <header className="max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-10 items-center">
-        <div className={`transition-all duration-700 ${mounted? 'opacity-100 translate-y-0':'opacity-0 translate-y-6'}`}>
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <h1 className="heading text-4xl md:text-5xl font-extrabold leading-tight">
             Secure File Vault for Smart Work
           </h1>
@@ -28,7 +38,11 @@ export default function Landing() {
             and save storage like a pro.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <button onClick={()=>nav('/login')} className="px-5 py-3 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition">Get Started</button>
+            {isAuthenticated ? (
+              <button onClick={()=>nav('/files')} className="px-5 py-3 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition">Go to Dashboard</button>
+            ) : (
+              <button onClick={()=>nav('/login')} className="px-5 py-3 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition">Get Started</button>
+            )}
             <a href="#features" className="px-5 py-3 rounded-md border border-gray-300 bg-white hover:bg-gray-50 transition">See Features</a>
           </div>
           <div className="mt-6 grid grid-cols-3 gap-4 text-center">
@@ -36,12 +50,15 @@ export default function Landing() {
             <Stat num="2 rps" label="Rate Limit"/>
             <Stat num="SHA-256" label="Dedup Hash"/>
           </div>
-        </div>
+        </motion.div>
 
-        <div className={`relative transition-all duration-700 delay-150 ${mounted? 'opacity-100 translate-y-0':'opacity-0 translate-y-6'}`}>
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }} className="relative">
           <div className="aspect-[4/3] rounded-2xl bg-white/70 backdrop-blur border border-gray-200 shadow-xl p-6">
             <div className="h-3 w-24 bg-gray-200 rounded mb-4"></div>
-            <div className="h-40 rounded-md bg-gradient-to-br from-emerald-200 to-violet-200 animate-pulse"></div>
+            <motion.div animate={{ background: [
+              'linear-gradient(135deg, #bbf7d0, #ddd6fe)',
+              'linear-gradient(135deg, #ddd6fe, #bbf7d0)'
+            ] }} transition={{ duration: 2, repeat: Infinity, repeatType: 'reverse' }} className="h-40 rounded-md" />
             <div className="mt-4 grid grid-cols-3 gap-3">
               <div className="h-14 bg-gray-100 rounded"/>
               <div className="h-14 bg-gray-100 rounded"/>
@@ -50,15 +67,15 @@ export default function Landing() {
           </div>
           <div className="absolute -bottom-6 -left-6 h-24 w-24 bg-emerald-300 rounded-full blur-2xl opacity-60"/>
           <div className="absolute -top-6 -right-6 h-24 w-24 bg-violet-300 rounded-full blur-2xl opacity-60"/>
-        </div>
+        </motion.div>
       </header>
 
       <section id="features" className="max-w-6xl mx-auto px-6 pb-20">
         <h2 className="text-2xl font-bold mb-6">Features</h2>
         <div className="grid md:grid-cols-3 gap-6">
-          <Feature title="File Dedup" desc="Same content baar-baar store nahi hoga, sirf reference."/>
-          <Feature title="Powerful Search" desc="Name, mime, size, dates — combine and get results jaldi."/>
-          <Feature title="Sharing" desc="Public link ya specific users ke saath share kar do."/>
+          <Feature title="File Dedup" desc="Duplicate content isn’t stored again — we keep a single copy and add references."/>
+          <Feature title="Powerful Search" desc="Filter by name, MIME type, size, and dates — combine filters for quick results."/>
+          <Feature title="Flexible Sharing" desc="Share via public link or grant access to specific users only."/>
         </div>
       </section>
 
