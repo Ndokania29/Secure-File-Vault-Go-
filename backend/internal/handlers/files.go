@@ -7,6 +7,7 @@ import (
     "path/filepath"
     "time"
     "io"
+    "net/url"
 
     "github.com/gin-gonic/gin"
     "github.com/google/uuid"
@@ -213,11 +214,12 @@ func DownloadFileHandler(db *gorm.DB) gin.HandlerFunc {
 			}
 		}
 
-		// increment download counter
-		file.DownloadCount++
-		db.Save(&file)
+        file.DownloadCount++
+        db.Save(&file)
 
-		c.FileAttachment(file.Content.FilePath, file.OriginalName)
+        c.Header("Content-Type", file.Content.MimeType)
+        c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", url.QueryEscape(file.OriginalName)))
+        c.File(file.Content.FilePath)
 	}
 }
 

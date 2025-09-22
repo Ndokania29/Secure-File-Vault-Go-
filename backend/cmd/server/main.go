@@ -22,6 +22,8 @@ func main() {
 
 	r := gin.Default()
 	r.Use(middleware.CORSMiddleware())
+r.RedirectTrailingSlash = false
+	r.RedirectFixedPath = false
 
 	// health check
 	r.GET("/health", func(c *gin.Context) {
