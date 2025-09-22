@@ -1,21 +1,21 @@
 package handlers
 
 import (
-	"fmt"
-	"net/http"
-	"os"
-	"path/filepath"
-	"time"
-	"io"
+    "fmt"
+    "net/http"
+    "os"
+    "path/filepath"
+    "time"
+    "io"
 
-	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
-	"gorm.io/gorm"
+    "github.com/gin-gonic/gin"
+    "github.com/google/uuid"
+    "gorm.io/gorm"
 
-	"github.com/Ndokania29/balkanId_FileHandle/backend/internal/config"
-	"github.com/Ndokania29/balkanId_FileHandle/backend/internal/models"
-	"github.com/Ndokania29/balkanId_FileHandle/backend/internal/storage"
-	"github.com/Ndokania29/balkanId_FileHandle/backend/internal/utils"
+    "github.com/Ndokania29/balkanId_FileHandle/backend/internal/config"
+    "github.com/Ndokania29/balkanId_FileHandle/backend/internal/models"
+    "github.com/Ndokania29/balkanId_FileHandle/backend/internal/storage"
+    "github.com/Ndokania29/balkanId_FileHandle/backend/internal/utils"
 )
 
 // Upload file (JWT protected)
@@ -24,20 +24,57 @@ func UploadHandler(db *gorm.DB, cfg *config.Config) gin.HandlerFunc {
 		userIDStr, _ := c.Get("user_id")
 		userID, _ := uuid.Parse(userIDStr.(string))
 
-		file, header, err := c.Request.FormFile("file")
+        c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, cfg.MaxUploadSize)
+        file, header, err := c.Request.FormFile("file")
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "file required"})
 			return
 		}
 		defer file.Close()
 
+        head := make([]byte, 512)
+        n, _ := file.Read(head)
+        detected := http.DetectContentType(head[:n])
+        _, _ = file.Seek(0, 0)
+
 		// temp save
 		tmpPath := filepath.Join(os.TempDir(), fmt.Sprintf("upload-%d", time.Now().UnixNano()))
-		out, _ := os.Create(tmpPath)
+        out, _ := os.Create(tmpPath)
 		defer out.Close()
-		size, _ := io.Copy(out, file)
+        var written int64
+        buf := make([]byte, 32*1024)
+        for {
+            nr, er := file.Read(buf)
+            if nr > 0 {
+                if written+int64(nr) > cfg.MaxUploadSize {
+                    c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": "file too large"})
+                    _ = out.Close()
+                    _ = os.Remove(tmpPath)
+                    return
+                }
+                nw, _ := out.Write(buf[0:nr])
+                written += int64(nw)
+            }
+            if er == io.EOF {
+                break
+            }
+            if er != nil {
+                c.JSON(http.StatusInternalServerError, gin.H{"error": "upload failed"})
+                _ = out.Close()
+                _ = os.Remove(tmpPath)
+                return
+            }
+        }
+        size := written
 
-		// hash
+        declared := header.Header.Get("Content-Type")
+        if declared != "" && detected != "" && detected != declared {
+            _ = os.Remove(tmpPath)
+            c.JSON(http.StatusBadRequest, gin.H{"error": "mime type mismatch"})
+            return
+        }
+
+        // hash
 		hash, _, _ := utils.SHA256File(tmpPath)
 
 		// check dedup
@@ -49,13 +86,13 @@ func UploadHandler(db *gorm.DB, cfg *config.Config) gin.HandlerFunc {
 				ContentHash:    hash,
 				FilePath:       "",
 				FileSize:       size,
-				MimeType:       header.Header.Get("Content-Type"),
+                MimeType:       detected,
 				ReferenceCount: 1,
 				CreatedAt:      time.Now(),
 				
 			}
 
-			st := storage.NewFileStorage(cfg.StoragePath)
+            st := storage.NewFileStorage(cfg.StoragePath)
 			finalPath, _ := st.SaveFile(tmpPath, hash)
 			content.FilePath = finalPath
 			db.Create(&content)
@@ -65,6 +102,32 @@ func UploadHandler(db *gorm.DB, cfg *config.Config) gin.HandlerFunc {
 			db.Save(&content)
 			_ = os.Remove(tmpPath)
 		}
+
+        var totalUsed int64
+        {
+            var userFiles []models.File
+            db.Preload("Content").Where("user_id = ?", userID).Find(&userFiles)
+            seen := map[string]bool{}
+            for _, f := range userFiles {
+                if !seen[f.Content.ContentHash] {
+                    totalUsed += f.Content.FileSize
+                    seen[f.Content.ContentHash] = true
+                }
+            }
+            if !seen[hash] {
+                if totalUsed+size > cfg.UserStorageQuota {
+                    if content.ReferenceCount > 1 {
+                        content.ReferenceCount--
+                        db.Save(&content)
+                    } else if content.FilePath != "" {
+                        _ = os.Remove(content.FilePath)
+                        db.Delete(&content)
+                    }
+                    c.JSON(http.StatusForbidden, gin.H{"error": "storage quota exceeded"})
+                    return
+                }
+            }
+        }
 
 		// insert file metadata
 		fileMeta := models.File{
