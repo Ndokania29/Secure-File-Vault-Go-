@@ -1,7 +1,7 @@
 version: '3.8'
 services:
   db:
-    image: postgres:15
+    image: postgres:16
     container_name: balkanid_postgres
     restart: always
     environment:
@@ -13,5 +13,35 @@ services:
     volumes:
       - dbdata:/var/lib/postgresql/data
 
+  backend:
+    build: ./backend
+    container_name: balkanid_backend
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://postgres:postgres@db:5432/balkanid?sslmode=disable
+      JWT_SECRET: supersecret
+      STORAGE_PATH: /data/files
+    volumes:
+      - filesdata:/data/files
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: balkanid_frontend
+    restart: unless-stopped
+    environment:
+      - VITE_API_URL=http://localhost:8080
+    working_dir: /app
+    command: sh -c "npm ci && npm run build && npx serve -s dist -l 5173"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
 volumes:
   dbdata:
+  filesdata:

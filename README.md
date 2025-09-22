@@ -30,6 +30,15 @@ docker-compose up --build
 # Frontend → http://localhost:5173
 ```
 
+What compose runs
+- Postgres 16 with persisted volume `dbdata`
+- Backend built from `backend/Dockerfile`, exposed on 8080, files persisted in `filesdata`
+- Frontend built from `frontend/Dockerfile`, served on 5173
+
+Environment for Docker
+- Edit `docker-compose.yml` if you need to change `VITE_API_URL`, `JWT_SECRET`, or DB creds
+- For production behind a reverse proxy with TLS, set `VITE_API_URL=https://your-domain` and proxy both frontend and backend
+
 ### Local (dev)
 Backend
 ```bash
@@ -48,6 +57,42 @@ npm run dev
 ```
 
 ---
+
+## 2.1) Production with Docker (recommended)
+
+1) Create env files
+- `backend/.env`:
+```
+PORT=8080
+DATABASE_URL=postgres://postgres:postgres@db:5432/balkanid_git?sslmode=disable
+JWT_SECRET=<strong-secret>
+STORAGE_PATH=/data/files
+```
+- `frontend/.env` (or pass at build):
+```
+VITE_API_URL=https://your-domain
+```
+
+2) Build & run
+```bash
+docker compose build
+docker compose up -d
+```
+
+3) Verify
+- Frontend: http://localhost:5173
+- Backend health: http://localhost:8080/health
+
+4) Attach TLS (example)
+- Place a reverse proxy like Caddy/Traefik/Nginx in front; proxy `/` to frontend 5173 and API paths to backend 8080, enable HTTPS.
+
+5) Persistent data
+- Postgres persists to `dbdata`
+- Uploaded files (dedup content) to `filesdata`
+
+6) Common Docker issues
+- If Go module download fails during backend build, ensure outbound HTTPS works; we set `GOPROXY` to stabilize builds
+- If frontend doesn’t call API correctly, confirm `VITE_API_URL` points to the public backend URL
 
 ## 3) Configuration
 
